@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ШКМ | Моє коло спілкування</title>
+    <style>
+        /* General styles, inspired by Cat Helper */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #e8e2f5 0%, #d4c5e8 50%, #c8b8e0 100%);
+            color: #374151; /* Dark grey for better readability */
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Splash screen styles */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            display: flex;
+            flex-direction: column; /* Added to arrange content vertically */
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 1;
+            /* Налаштування плавної анімації зникнення */
+            transition: opacity 1s ease;
+            /* Додано, щоб вміст за межами екрану був прихований */
+            overflow: hidden;
+        }
+
+        /* Class for the splash screen to disappear */
+        #splash-screen.fade-out {
+            opacity: 0;
+        }
+
+        #splash-video {
+            /* Updated: removed cropping so the video is fully displayed */
+            max-width: 50%;
+            max-height: 50%;
+            object-fit: contain; /* Added so the video fits into the container without being cropped */
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Added new style for the text under the video */
+        .splash-text {
+            color: white;
+            font-size: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            opacity: 0;
+            visibility: hidden;
+            /* Content appearance delay to match splash screen disappearance */
+            transition: opacity 1s ease;
+        }
+
+        .container.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Hero section with glassmorphism effect */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            box-shadow: 0 8px 32px 0 rgba(139, 92, 246, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative; /* Added to position the logo */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        /* Styles for the logo */
+        .hero-logo {
+            /* Fixed width and height as requested */
+            width: 80px;
+            height: 80px;
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #6D28D9;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: #6B46C1;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Section with glassmorphism effect */
+        .section {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 20px -8px rgba(0, 0, 0, 0.1);
+        }
+
+        .section h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #6D28D9;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #8B5CF6;
+            padding-left: 1rem;
+        }
+
+        .section h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #A855F7;
+            margin: 1.5rem 0 1rem 0;
+        }
+
+        .list {
+            list-style: none;
+            padding: 0;
+        }
+
+        /* List item with a subtle glassmorphism card effect */
+        .list-item {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #8B5CF6;
+            transition: all 0.3s ease;
+        }
+
+        .list-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.2);
+        }
+
+        .list-item strong {
+            color: #6D28D9;
+            font-weight: 600;
+        }
+
+        /* Sub-sections now have the same glassmorphism style as the main section */
+        .toxic-signs, .strategies {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .toxic-signs h4 {
+            color: #A855F7;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .strategies h4 {
+            color: #6D28D9;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        /* Conclusion section now has the same glassmorphism style for consistency */
+        .conclusion {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 2.5rem;
+            text-align: center;
+            margin-top: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4-8px 20px -8px rgba(0, 0, 0, 0.1);
+        }
+
+        .conclusion h2 {
+            color: #6D28D9;
+            border: none;
+            padding: 0;
+            margin-bottom: 1.5rem;
+        }
+
+        .conclusion p {
+            color: #374151;
+            font-size: 1.1rem;
+        }
+
+        /* New styles for the bot description section */
+        .bot-description-container {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            box-shadow: 0 8px 32px 0 rgba(139, 92, 246, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .bot-description-container h2 {
+            color: #6D28D9;
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            border: none;
+            padding: 0;
+        }
+
+        .bot-description-container p {
+            margin-bottom: 1.5rem;
+            color: #374151;
+            font-size: 1.1rem;
+        }
+
+        /* New style for the highlighted text */
+        .highlight {
+            font-weight: bold;
+            color: #6D28D9; /* A distinct color that fits the theme */
+        }
+        
+        /* Updated final section with a more prominent cosmic theme */
+        .final-section {
+            padding: 2rem 2rem 0; /* Видалено нижній відступ */
+            margin-top: 3rem;
+            /* Updated to a cosmic gradient background */
+            background: linear-gradient(135deg, #0d1222 0%, #1e284a 50%, #0d1222 100%);
+            backdrop-filter: blur(10px);
+            /* Прибрано заокруглення */
+            border-radius: 0; 
+            /* Updated border and box-shadow to blue */
+            border: 1px solid rgba(0, 0, 205, 0.3);
+            box-shadow: 0 0 15px #4a69bd, 0 0 30px #8e7cc3;
+            color: #e0e7ff; /* Set base text color for this section */
+        }
+
+        .final-section h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            /* Updated color to a lighter white */
+            color: #fff;
+            margin-bottom: 1.5rem;
+            /* Зроблено по центру і прибрано ліву межу */
+            border-left: none;
+            padding-left: 0;
+            text-align: center;
+            text-shadow: 0 0 5px #4682b4; /* Text glow */
+        }
+
+        .final-section h4 {
+            /* Updated color to a very light blue */
+            color: #e0e7ff;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .final-section p {
+            /* Updated color to a very light blue */
+            color: #e0e7ff;
+            font-size: 1.1rem;
+        }
+
+        /* Team section styles are removed as the content has been moved */
+
+        /* Updated cosmic boxes for the future bot and panel to be transparent glassmorphism */
+        .future-bot, .future-panel {
+            /* Підсилено ефект "скла" - прибрано тінь, збільшено прозорість фону та розмиття */
+            background: rgba(255, 255, 255, 0.2); /* Більш прозорий фон */
+            backdrop-filter: blur(40px); /* Сильніше розмиття */
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: none; /* Прибрано рамку */
+            box-shadow: none; /* Прибрано тінь */
+        }
+
+        /* Button to open CatHelper.html */
+        .cat-helper-btn {
+            display: block;
+            width: fit-content;
+            margin: 2rem auto;
+            padding: 1rem 2rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            text-decoration: none;
+            color: #fff;
+            background: linear-gradient(90deg, #8B5CF6 0%, #A855F7 100%);
+            border: none;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .cat-helper-btn:hover {
+            background: linear-gradient(90deg, #A855F7 0%, #6D28D9 100%);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* Floating bot icon container */
+        .bot-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Speech bubble styles */
+        .speech-bubble {
+            background: rgba(255, 255, 255, 0.4); /* Made more transparent */
+            backdrop-filter: blur(20px); /* Increased blur */
+            border-radius: 1rem;
+            padding: 1.5rem 1.5rem 1.5rem 1.5rem;
+            margin-right: 1rem;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.2);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            transform: translateX(10px);
+            max-width: 250px;
+        }
+
+        .speech-bubble.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            right: -10px;
+            bottom: 20px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid rgba(255, 255, 255, 0.4); /* Updated to match transparency */
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+        }
+
+        .speech-bubble .close-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            line-height: 1;
+            color: #6D28D9;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .speech-bubble .close-btn:hover {
+            color: #A855F7;
+        }
+
+        /* Floating bot icon */
+        .bot-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px 0 rgba(139, 92, 246, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            text-decoration: none; /* Removed underline for the link */
+        }
+
+        .bot-icon:hover {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .bot-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Modal styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 8px 32px 0 rgba(139, 92, 246, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: #6D28D9;
+            font-size: 1.5rem;
+            border-left: 4px solid #8B5CF6;
+            padding-left: 1rem;
+        }
+
+        .modal-close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            line-height: 1;
+            color: #6D28D9;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close-btn:hover {
+            color: #A855F7;
+        }
+
+        .modal-body p {
+            margin-bottom: 1.5rem;
+        }
+
+        .file-input-wrapper {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px dashed #8B5CF6;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .file-input-wrapper:hover {
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Styles for the new team list */
+        .team-list {
+            list-style-type: disc; /* Use a filled dot for the bullet point */
+            padding-left: 2rem; /* Add padding to the left for the bullet points */
+            font-size: 1.1rem;
+            color: #e0e7ff;
+            margin-top: 1rem;
+            margin-bottom: 0;
+        }
+
+        .team-list li {
+            margin-bottom: 0.5rem;
+        }
+        
+        /* New styles for the divider strip */
+        .divider-strip {
+            /* Відповідає вимогам "скляного" ефекту як в інших блоках */
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            /* Збільшена висота */
+            height: 40px; 
+            /* Щоб смужка йшла від краю до краю, компенсуємо відступи батьківського контейнера */
+            width: calc(100% + 4rem);
+            margin-left: -2rem;
+            margin-right: -2rem;
+            margin-top: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff; /* Змінено колір тексту для кращої читабельності на світлому фоні */
+            font-size: 1rem;
+            letter-spacing: 0.5rem;
+        }
+        /* Внутрішній контейнер, щоб уникнути зайвого фону внизу */
+        .final-section .content-wrapper {
+            padding-bottom: 2rem;
+        }
+        
+
+        /* Media queries for responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            /* Adjusted positioning of logo and text for mobile */
+            .hero {
+                padding-top: 5rem; /* Add padding to prevent text from overlapping the logo */
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+                margin-top: 1rem;
+            }
+
+            .hero p {
+                padding-top: 0.5rem;
+            }
+
+            .hero-logo {
+                width: 80px;
+                height: 80px;
+                top: 1rem;
+                right: 1rem;
+            }
+
+            .bot-container {
+                bottom: 1rem;
+                right: 1rem;
+            }
+
+            .bot-icon {
+                width: 50px;
+                height: 50px;
+            }
+
+            .speech-bubble {
+                max-width: 200px;
+                font-size: 0.9rem;
+                padding: 0.75rem;
+            }
+            
+            .final-section {
+                padding: 2rem 1rem 0; /* Видалено нижній відступ */
+            }
+
+            /* Responsive divider strip */
+            .divider-strip {
+                width: calc(100% + 2rem); /* Compensate for 1rem padding on each side */
+                margin-left: -1rem;
+                margin-right: -1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash screen with video -->
+    <div id="splash-screen">
+        <video id="splash-video" src="start.mp4" muted playsinline></video>
+        <!-- Added "From Shkm" text under the video -->
+        <p class="splash-text">From Shkm</p>
+    </div>
+
+    <!-- Main content container -->
+    <div class="container" id="main-content">
+        <div class="hero">
+            <!-- Added a logo to the hero-section -->
+            <img src="logo.png" alt="Лого ШКМ" class="hero-logo">
+            <h1>Моє коло спілкування</h1>
+            <p>Шлях до усвідомлених зв'язків</p>
+        </div>
+
+        <div class="section">
+            <h2>Як покращити своє коло спілкування</h2>
+            <p>Якісне спілкування є основою для щасливого та успішного життя. Покращення свого кола спілкування — це процес, що починається з усвідомлення, хто нас оточує і як ці люди впливають на нас. Ось кілька ключових кроків:</p>
+
+            <ul class="list">
+                <li class="list-item">
+                    <strong>Будьте активним слухачем.</strong> Щоб покращити стосунки, важливо не просто говорити, а й уважно слухати. Задавайте відкриті запитання, які потребують розгорнутих відповідей, і демонструйте щиру зацікавленість у житті іншої людини. Це допомагає будувати довіру та показує, що ви цінуєте її думку.
+                </li>
+                <li class="list-item">
+                    <strong>Інвестуйте свій час та енергію в "правильних" людей.</strong> Зверніть увагу на тих, хто надихає вас, підтримує і допомагає рости. Проводьте з ними більше часу, діліться ідеями, планами та переживаннями. Відносини, побудовані на взаємній повазі та підтримці, є найціннішими.
+                </li>
+                <li class="list-item">
+                    <strong>Ініціюйте спілкування.</strong> Не чекайте, поки інші напишуть чи зателефонують. Беріть ініціативу у свої руки: пропонуйте зустрічі, обговорюйте спільні інтереси, надсилайте смішні меми. Регулярний контакт підтримує зв'язок і робить його міцнішим.
+                </li>
+                <li class="list-item">
+                    <strong>Проявляйте вдячність.</strong> Не соромтеся дякувати людям за їхню допомогу, підтримку чи просто за те, що вони є у вашому житті. Прості слова вдячності можуть зміцнити дружні зв'язки та показати, наскільки ви цінуєте людей, що вас оточують.
+                </li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>Як виявляти та уникати токсичних людей</h2>
+            <p>Токсичні люди — це ті, хто створює негативну атмосферу та виснажує емоційно, що може призвести до стресу, зниження самооцінки та перешкоджати вашому особистісному зростанню. Тому важливо вміти їх розпізнавати та уникати.</p>
+
+            <div class="toxic-signs">
+                <h4>Ознаки токсичної поведінки:</h4>
+                <ul class="list">
+                    <li class="list-item">
+                        <strong>Постійна критика.</strong> Вони часто критикують вас, ваші ідеї та досягнення, навіть коли ви не просите про пораду. Їхні коментарі зазвичай спрямовані на те, щоб ви відчували себе невпевнено.
+                    </li>
+                    <li class="list-item">
+                        <strong>Маніпуляція.</strong> Такі люди можуть використовувати почуття провини, лестощі або шантаж, щоб змусити вас робити те, що вигідно їм, а не вам.
+                    </li>
+                    <li class="list-item">
+                        <strong>Відсутність емпатії.</strong> Вони рідко виявляють співчуття до ваших проблем, а ваші успіхи можуть сприймати як власну невдачу.
+                    </li>
+                    <li class="list-item">
+                        <strong>Драма та негатив.</strong> Токсичні люди часто створюють конфлікти та драми. Їхнє спілкування, як правило, наповнене скаргами, плітками та негативом.
+                    </li>
+                    <li class="list-item">
+                        <strong>Порушення особистих кордонів.</strong> Вони можуть ігнорувати ваші прохання, читати особисті повідомлення чи змушувати вас робити те, що вам некомфортно.
+                    </li>
+                </ul>
+            </div>
+
+            <div class="strategies">
+                <h4>Як протистояти та уникати:</h4>
+                <ul class="list">
+                    <li class="list-item">
+                        <strong>Встановіть чіткі кордони.</strong> Чітко і спокійно говоріть "ні", коли вам щось не подобається. Наприклад: "Я не хочу обговорювати цю тему", або "У мене є інші плани". Не відчувайте провини за це.
+                    </li>
+                    <li class="list-item">
+                        <strong>Зберігайте емоційну дистанцію.</strong> Якщо повне припинення спілкування неможливе (наприклад, з колегою або родичем), намагайтеся обмежити емоційну близькість. Не діліться особистими переживаннями і не дозволяйте їм впливати на ваш настрій.
+                    </li>
+                    <li class="list-item">
+                        <strong>Зосередьтеся на фактах.</strong> Коли токсична людина намагається маніпулювати вами, відповідайте спокійно, спираючись на факти. Уникайте емоційних реакцій, які можуть розпалити конфлікт.
+                    </li>
+                    <li class="list-item">
+                        <strong>Обмежте час спілкування.</strong> Зведіть до мінімуму час, який ви проводите з цією людиною, і спілкуйтеся лише тоді, коли це необхідно. Поступове зменшення контактів допоможе безболісно вийти з цих відносин.
+                    </li>
+                    <li class="list-item">
+                        <strong>Не бійтеся повністю припинити спілкування.</strong> У деяких випадках найкращим рішенням є повний розрив зв'язків. Ваше психічне здоров'я та щастя важливіші за будь-яку "дружбу".
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Як розширити своє коло спілкування</h2>
+            <p>Розширення кола спілкування відкриває нові можливості, допомагає отримати новий досвід та знайти однодумців. Ось кілька ефективних способів:</p>
+
+            <ul class="list">
+                <li class="list-item">
+                    <strong>Приєднуйтесь до клубів за інтересами.</strong> Незалежно від того, що вас цікавить — спорт, програмування, читання чи настільні ігри — існує безліч клубів і гуртків. Це ідеальне місце, щоб зустріти людей зі спільними інтересами, оскільки ви вже маєте спільну тему для розмови.
+                </li>
+                <li class="list-item">
+                    <strong>Відвідуйте публічні заходи та майстер-класи.</strong> Конференції, семінари, лекції, виставки, волонтерські проєкти — це чудові майданчики для знайомств. Ви можете познайомитися з людьми, які мають схожі цілі та прагнення.
+                </li>
+                <li class="list-item">
+                    <strong>Використовуйте онлайн-спільноти.</strong> Соціальні мережі та форуми за інтересами дозволяють знайти людей по всьому світу. Це може стати першим кроком до реального спілкування.
+                </li>
+                <li class="list-item">
+                    <strong>Залучайтеся до волонтерської діяльності.</strong> Допомагаючи іншим, ви не лише робите добру справу, але й знайомитеся з людьми, які поділяють ваші цінності.
+                </li>
+                <li class="list-item">
+                    <strong>Будьте відкритими до нових знайомств у повсякденному житті.</strong> Усміхайтеся, починайте розмови з незнайомцями в черзі, у парку чи громадському транспорті. Навіть коротка розмова може стати початком цікавого знайомства.
+                </li>
+            </ul>
+
+            <p>Розширення кола спілкування — це вихід із зони комфорту, але результат того вартий. Нові люди приносять у наше життя свіжі ідеї, емоції та можливості для зростання.</p>
+        </div>
+
+        <!-- New section about online communication -->
+        <div class="section">
+            <h2>Коло спілкування в інтернеті</h2>
+            <p>Спілкування онлайн стало невід'ємною частиною нашого життя. Воно дозволяє нам знаходити нових друзів, професійні контакти та однодумців, незалежно від відстані. Однак, інтернет-спілкування має свої особливості та вимагає обережності.</p>
+            
+            <div class="toxic-signs">
+                <h4>Переваги та формування:</h4>
+                <ul class="list">
+                    <li class="list-item">
+                        <strong>Глобальна доступність та нові можливості.</strong> Інтернет стирає кордони, дозволяючи спілкуватися з людьми з різних країн та культур. Це відкриває доступ до знань, досвіду та світогляду, які були б недоступними в офлайн-житті, розширюючи ваш кругозір.
+                    </li>
+                    <li class="list-item">
+                        <strong>Спільноти за інтересами.</strong> Онлайн-форуми, групи у соціальних мережах та спеціалізовані платформи є ідеальним місцем для пошуку однодумців. Ви легко знайдете людей, які поділяють ваші рідкісні хобі, професійні інтереси чи захоплення, що створює міцний фундамент для спілкування.
+                    </li>
+                </ul>
+            </div>
+
+            <div class="strategies">
+                <h4>Правила безпеки в інтернеті:</h4>
+                <ul class="list">
+                    <li class="list-item">
+                        <strong>Не діліться особистою інформацією.</strong> Ніколи не надавайте незнайомцям свої персональні дані, такі як повна адреса, номер телефону, інформацію про фінансові рахунки або паролі. Пам'ятайте, що в інтернеті дуже легко видати себе за іншу людину.
+                    </li>
+                    <li class="list-item">
+                        <strong>Будьте обережні з особистими зустрічами.</strong> Якщо ви все ж таки вирішили зустрітися з людиною з інтернету, робіть це тільки в громадських місцях, та повідомляйте друзям або родичам про місце та час зустрічі.
+                    </li>
+                    <li class="list-item">
+                        <strong>Що робити, якщо вам некомфортно?</strong> Якщо ви відчуваєте тиск, агресію, або людина вимагає від вас незручних дій — негайно припиніть спілкування. Заблокуйте контакт, повідомте про це адміністрації платформи та, якщо це необхідно, зверніться за допомогою. Ваша безпека та комфорт завжди мають бути на першому місці.
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="conclusion">
+            <h2>Висновок: Ваш шлях до усвідомленого спілкування</h2>
+            <p>Спілкування — це не просто щоденна рутина, а ключовий інструмент для нашого розвитку та щастя. Розуміння того, як покращувати свої соціальні зв'язки, виявляти токсичних людей та розширювати своє коло спілкування, дає нам змогу свідомо формувати своє оточення.</p>
+            <p>Пам'ятайте, що якість ваших стосунків залежить від вашої готовності бути активним, відкритим та чесним. Інвестуючи свій час та енергію в тих, хто надихає вас і підтримує, ви створюєте міцний фундамент для особистісного зростання. Вміння встановлювати кордони та захищати себе від негативного впливу є запорукою вашого емоційного здоров'я та самоповаги.</p>
+            <p>Постійно шукайте нові можливості для знайомств, не бійтеся виходити із зони комфорту та будьте щирими. Ваше коло спілкування — це відображення ваших цінностей та пріоритетів. Керуйте ним свідомо, і ви зможете побудувати життя, наповнене підтримкою, розумінням та радістю.</p>
+        </div>
+
+        <!-- Bot description and button section -->
+        <div class="bot-description-container">
+            <h2>Це майже кінець</h2>
+            <p>На даний момент це вся інформація, яку ми підготували для вас. Пропонуємо перейти до нашого чат-бота, він може відповісти на будь-які ваші питання. Наш помічник розроблений на основі моделі <span class="highlight">Gemini 2.5 Flash від Google</span> та інтегрований для досягнення наших цілей. Він працює локально, не потребуючи створення акаунтів. Якщо ви зберігаєте важливу інформацію, не очищайте кеш сайту, щоб зберегти дані.</p>
+            <!-- Button to open CatHelper.html -->
+            <a href="CatHelper.html" class="cat-helper-btn">Перейти до Cat Helper</a>
+        </div>
+    </div>
+    
+        <!-- New divider strip as requested -->
+        <div class="divider-strip">💗Учні ШКМ (Школи Комп'ютерної Майстерності) Група 2024-1 ІФ. 2025 Рік💗</div>
+    </div>
+
+    <!-- Floating bot container with speech bubble and icon -->
+    <div class="bot-container">
+        <!-- Speech bubble that appears on hover/click -->
+        <div id="speech-bubble" class="speech-bubble">
+            <!-- Container for text and button -->
+            <div class="speech-bubble-content">
+                <span>"Мяу!" Я Cat Helper і я завжди готовий відповідати на любі твої питання🐱</span>
+            </div>
+            <!-- Close button in the top right corner -->
+            <button class="close-btn">&times;</button>
+        </div>
+        <!-- Floating bot icon, now it redirects to CatHelper.html -->
+        <a href="CatHelper.html" id="bot-icon" class="bot-icon">
+            <!-- Updated image source to "kisik.jpg" without alt text and placeholder -->
+            <img src="kisik.jpg" class="bot-image" alt="Cat">
+        </a>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const splashScreen = document.getElementById('splash-screen');
+            const splashVideo = document.getElementById('splash-video');
+            const mainContent = document.getElementById('main-content');
+
+            // Start video playback
+            splashVideo.play();
+
+            // Function to smoothly hide the splash screen and show the main content
+            const hideSplashScreen = () => {
+                // Add a class for the disappearance animation
+                splashScreen.classList.add('fade-out');
+
+                // After the animation is complete (in 1000 ms), completely hide the splash screen
+                // and show the main content
+                setTimeout(() => {
+                    splashScreen.style.display = 'none'; // Remove from flow so it doesn't block clicks
+                    mainContent.classList.add('active'); // Make the main content visible
+                }, 1000); // Time must match the duration of the CSS transition
+            };
+
+            // When the video ends, hide the splash screen
+            splashVideo.addEventListener('ended', hideSplashScreen);
+
+            // Fallback in case the 'ended' event doesn't fire
+            // Wait 6 seconds to give the video enough time
+            setTimeout(() => {
+                if (splashScreen.style.display !== 'none') {
+                    hideSplashScreen();
+                }
+            }, 6000);
+
+            const botIcon = document.getElementById('bot-icon');
+            const speechBubble = document.getElementById('speech-bubble');
+            const closeBtn = speechBubble.querySelector('.close-btn');
+
+            // Show the speech bubble immediately after loading
+            speechBubble.classList.add('active');
+
+            // Close the bubble with the "x" button
+            closeBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                speechBubble.classList.remove('active');
+            });
+
+            // Removed the hover functionality, as the bubble is now always visible
+            botIcon.addEventListener('mouseenter', () => {});
+            botIcon.addEventListener('mouseleave', () => {});
+            speechBubble.addEventListener('mouseleave', () => {});
+
+            const modalOverlay = document.getElementById('modal');
+            const modalCloseBtn = modalOverlay.querySelector('.modal-close-btn');
+
+            modalCloseBtn.addEventListener('click', () => {
+                modalOverlay.classList.remove('active');
+            });
+
+            // Optional: close the modal window if the user clicks outside it
+            modalOverlay.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) {
+                    modalOverlay.classList.remove('active');
+                }
+            });
+
+            // Placeholder for file upload logic
+            const fileInputWrapper = document.querySelector('.file-input-wrapper');
+            const fileInput = document.getElementById('file-upload');
+
+            fileInputWrapper.addEventListener('click', () => {
+                fileInput.click();
+            });
+
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files.length > 0) {
+                    console.log(`Файл обрано: ${fileInput.files[0].name}`);
+                    // You can add logic here to process the file, for example, send it to a server.
+                    // This is just a demonstration, as a backend is needed for real work.
+                    const messageBox = document.createElement('div');
+                    messageBox.style.cssText = `
+                        position: fixed;
+                        top: 50%;
+                        left: 50%;
+                        transform: translate(-50%, -50%);
+                        background-color: #fff;
+                        padding: 2rem;
+                        border-radius: 1rem;
+                        box-shadow: 0 8px 32px 0 rgba(139, 92, 246, 0.3);
+                        z-index: 1002;
+                        text-align: center;
+                    `;
+                    messageBox.innerHTML = `
+                        <p>Файл вибрано! Для завантаження на сервер потрібна додаткова розробка.</p>
+                        <button onclick="this.parentNode.remove()" style="margin-top: 1rem; padding: 0.5rem 1rem; border: none; background-color: #8B5CF6; color: white; border-radius: 0.5rem; cursor: pointer;">OK</button>
+                    `;
+                    document.body.appendChild(messageBox);
+                    modalOverlay.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
